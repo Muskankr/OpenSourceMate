@@ -28,6 +28,11 @@ import SkillEvidenceToggle from "../components/SkillEvidenceToggle";
 import SkillsToLearn from "../components/SkillsToLearn";
 import TechIcon from "../components/TechIcon";
 import SkillsEditor from "../components/SkillsEditor";
+import {
+  loadCustomSkills,
+  saveCustomSkills,
+  clearCustomSkills,
+} from "../utils/customSkillsStorage";
 import IssueCard from "../components/IssueCard";
 import RecommendedRepositoriesList from "../components/RecommendedRepositoriesList";
 import { rankRepositoriesFromIssues } from "../utils/repoRecommendations";
@@ -323,6 +328,7 @@ export default function Home() {
     setCustomSkills(newSkills);
     const target = profile?.username || username;
     if (target) {
+      saveCustomSkills(target, newSkills);
       fetchMatchedIssues(target, undefined, newSkills);
     }
   };
@@ -331,6 +337,7 @@ export default function Home() {
     setCustomSkills(null);
     const target = profile?.username || username;
     if (target) {
+      clearCustomSkills(target);
       fetchMatchedIssues(target, undefined, detectedSkills);
     }
   };
@@ -365,7 +372,8 @@ export default function Home() {
     overrideSkills?: string[],
     overrideProgram?: string,
     freshProfile?: Profile,
-    freshSkills?: SkillsData
+    freshSkills?: SkillsData,
+    filterMockBySkills?: boolean
   ) => {
     setLoadingMatching(true);
     setMatchingError("");
@@ -376,7 +384,9 @@ export default function Home() {
         ? overrideSkills
         : customSkills !== null
           ? customSkills
-          : skills?.skills.map((s) => s.name);
+          : freshSkills
+            ? freshSkills.skills.map((s) => s.name)
+            : skills?.skills.map((s) => s.name);
 
     const programToUse = overrideProgram !== undefined ? overrideProgram : selectedProgram;
 
@@ -403,7 +413,8 @@ export default function Home() {
         saveAnalysisToCache(targetUsername, [], freshProfile, freshSkills);
       } else {
         const fallback = getMockRecommendedIssues(skillsToUse, {
-          filterBySkills: customSkills !== null || overrideSkills !== undefined,
+          filterBySkills:
+            filterMockBySkills ?? (customSkills !== null || overrideSkills !== undefined),
           program: programToUse || undefined,
         });
         setRecommendations(fallback);
@@ -422,7 +433,8 @@ export default function Home() {
         saveAnalysisToCache(targetUsername, [], freshProfile, freshSkills);
       } else {
         const fallback = getMockRecommendedIssues(skillsToUse, {
-          filterBySkills: customSkills !== null || overrideSkills !== undefined,
+          filterBySkills:
+            filterMockBySkills ?? (customSkills !== null || overrideSkills !== undefined),
           program: programToUse || undefined,
         });
         setRecommendations(fallback);
@@ -681,6 +693,9 @@ export default function Home() {
       const updatedSearches = saveRecentSearch(cleanUsername);
       setRecentSearches(updatedSearches);
 
+      // Check for user-added/customized skills stored in the browser (Issue #341)
+      const storedSkills = loadCustomSkills(cleanUsername);
+      setCustomSkills(storedSkills);
       setIsViewingCached(false);
       setCachedFetchedAt(null);
 
@@ -688,10 +703,11 @@ export default function Home() {
       await fetchMatchedIssues(
         cleanUsername,
         searchSignal,
-        undefined,
+        storedSkills ?? skillsData.skills.map((skill) => skill.name),
         undefined,
         profileData,
-        skillsData
+        skillsData,
+        storedSkills !== null
       );
       setAnalysisStep("complete");
     } catch (err: unknown) {

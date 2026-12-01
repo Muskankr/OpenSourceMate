@@ -75,7 +75,8 @@ export const MOCK_MATCHED_ISSUES: Record<string, MatchedIssuesResponse> = {
 
 export function generateMockMatchedIssues(
   username: string,
-  explicitSkills?: string[]
+  explicitSkills?: string[],
+  program?: string
 ): MatchedIssuesResponse {
   const normalized = username.toLowerCase().trim();
   const baseData: MatchedIssuesResponse = MOCK_MATCHED_ISSUES[normalized] || {

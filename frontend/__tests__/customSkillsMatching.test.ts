@@ -71,6 +71,14 @@ describe("Custom Skills Matching Logic", () => {
       expect(result.skills).toEqual(["Go", "Rust"]);
       expect(result.recommendations.some((i) => i.language === "Rust")).toBe(true);
     });
+
+    it("filters mock matched issues by contributor program", () => {
+      const result = generateMockMatchedIssues("octocat", undefined, "hacktoberfest");
+
+      expect(result.program).toBe("hacktoberfest");
+      expect(result.recommendations).toHaveLength(1);
+      expect(result.recommendations[0].labels).toContain("hacktoberfest");
+    });
   });
 
   describe("Resetting restores the detected list and results", () => {
