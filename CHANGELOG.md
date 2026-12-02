@@ -7,7 +7,7 @@ All notable changes to OpenSourceMate are recorded here. The format follows
 
 ### Added
 
-- Frontend: Dedicated Accessibility Statement page at `/accessibility` detailing compliance with WCAG 2.2 Level AA, keyboard operability, color-blind safe palette, known limitations matching audit results, problem reporting mechanisms, and footer links (#334).
+- Automation & Tooling: repository label synchronization from `.github/labels.yml` via `.github/workflows/labels.yml` and `.github/scripts/sync-labels.js`, with strict non-destructive preservation of existing labels (`NSoC`, `NSoC-L1/L2/L3`, `good first issue`), automated unit test suite, and dry-run dispatch support (#353).
 - Frontend: Dedicated Accessibility Statement page at `/accessibility` detailing compliance with WCAG 2.2 Level AA, keyboard operability, color-blind safe palette, known limitations matching audit results, problem reporting mechanisms, and footer links (#334).
 - Backend & Frontend: Repository recommendations ranked deterministically by skill overlap (#399). Added `backend/app/services/repo_recommendation_service.py` and `GET /api/matching/users/{username}/repositories`, reusing cached GitHub search and repository metadata responses (TTL + ETag) to stay within API limits while strictly excluding archived repositories. Added `RecommendedRepositoriesList` and `rankRepositoriesFromIssues` on the frontend showing open `good first issue` count, primary language, last activity, and direct links to matching issues (`docs/repository-recommendations.md`).
 
@@ -19,6 +19,7 @@ All notable changes to OpenSourceMate are recorded here. The format follows
 
 - DevOps & Infrastructure: Dockerfiles for backend (Python 3.12 slim, non-root user `appuser`, healthcheck) and frontend (Node 22 alpine, non-root user `node`), root `docker-compose.yml` for one-command startup, and `/health` (liveness) plus `/ready` (readiness with GitHub reachability check and short timeout) endpoints (#425).
 - Frontend: Light, Dark, and System theme toggle in the navbar, default system preference detection with OS change listener, synchronous inline blocking script to prevent theme flash (FOUC) on load, persistent choice across reloads, and readable contrast across all components and charts.
+
 - Frontend: Repository Friendliness Score and badge on recommended issues, computing a deterministic 0–100 score from community signals (CONTRIBUTING guide, Code of Conduct, issue templates, README length, recent merged PRs) with an interactive breakdown popover and client-side caching to respect GitHub rate limits.
 
 - Frontend: Learning mode toggle and target skills picker to recommend and prioritize beginner-friendly issues in skills the user wants to learn next, with dedicated card explanations (#Issue).
