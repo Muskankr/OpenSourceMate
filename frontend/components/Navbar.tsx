@@ -1,12 +1,15 @@
 import React, { useRef, useEffect } from "react";
 import Link from "next/link";
 import GitHubLink from "./GitHubLink";
-import ThemeToggle from "./ThemeToggle";
+import ThemeToggle, { ThemeSegmentedToggle } from "./ThemeToggle";
 import BuildVersionBadge from "./BuildVersionBadge";
+import type { ThemePreference } from "../utils/theme";
 
 export interface NavbarProps {
   theme: "dark" | "light";
   onToggleTheme: () => void;
+  themePreference?: ThemePreference;
+  onChangePreference?: (preference: ThemePreference) => void;
   mobileMenuOpen: boolean;
   onToggleMobileMenu: () => void;
   onNavigateSection?: (sectionId: string) => void;
@@ -16,6 +19,8 @@ export interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   theme,
   onToggleTheme,
+  themePreference,
+  onChangePreference,
   mobileMenuOpen,
   onToggleMobileMenu,
   onNavigateSection,
@@ -165,7 +170,15 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Right actions: Theme toggle and GitHub Link */}
           <div className="flex items-center gap-3">
-            <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} />
+            {onChangePreference ? (
+              <ThemeSegmentedToggle
+                preference={themePreference}
+                resolvedTheme={theme}
+                onChangePreference={onChangePreference}
+              />
+            ) : (
+              <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} />
+            )}
 
             <GitHubLink theme={theme} />
 
@@ -272,6 +285,19 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             FAQ
           </a>
+
+          <div className="pt-2 border-t border-slate-800 flex items-center justify-between">
+            <span className="text-xs text-slate-400">Theme</span>
+            {onChangePreference ? (
+              <ThemeSegmentedToggle
+                preference={themePreference}
+                resolvedTheme={theme}
+                onChangePreference={onChangePreference}
+              />
+            ) : (
+              <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} />
+            )}
+          </div>
         </div>
       )}
     </nav>
