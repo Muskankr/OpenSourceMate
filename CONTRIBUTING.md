@@ -453,6 +453,14 @@ Configured in [`.github/dependabot.yml`](.github/dependabot.yml):
    - Security-related PRs from Dependabot security alerts take precedence over routine weekly updates.
    - For detailed triage instructions, see [docs/security-scanning.md](docs/security-scanning.md) and [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
 
+### Code Reviews & Maintainer Oversight
+
+All pull requests are reviewed against our quality, testing, accessibility, and security standards:
+
+- **Reviewer Checklist**: Pull requests are evaluated using the [Reviewer Checklist and Guidelines](docs/REVIEWING.md). Review this checklist before opening your PR to ensure an expedited review.
+- **Code Ownership**: Subsystem reviews are guided by [`.github/CODEOWNERS`](.github/CODEOWNERS), which automatically requests review from designated domain leads.
+- **Maintainer Guide**: Repository triage, release cadence, and merge protocol are documented in the [Maintainer Guide](docs/MAINTAINERS.md).
+
 ### Updating the changelog
 
 Add a line to the `Unreleased` section of [CHANGELOG.md](CHANGELOG.md) when your pull request changes

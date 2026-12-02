@@ -138,6 +138,16 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               Contribute
             </Link>
+            <Link
+              href="/resources"
+              className={`transition-colors ${
+                isDark
+                  ? "text-slate-400 hover:text-slate-200"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Resources
+            </Link>
             <a
               href="#faq"
               onClick={(e) => {

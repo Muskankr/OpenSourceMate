@@ -7,7 +7,8 @@ All notable changes to OpenSourceMate are recorded here. The format follows
 
 ### Added
 
-- Frontend: Dedicated Accessibility Statement page at `/accessibility` detailing compliance with WCAG 2.2 Level AA, keyboard operability, color-blind safe palette, known limitations matching audit results, problem reporting mechanisms, and footer links (#334).
+- Documentation & Governance: comprehensive PR reviewer checklist and kind feedback guide in `docs/REVIEWING.md`, operational triage and release guide for maintainers in `docs/MAINTAINERS.md`, `.github/CODEOWNERS` path ownership mapping, and reviewer checklist references linked from `.github/PULL_REQUEST_TEMPLATE.md`, `CONTRIBUTING.md`, `GOVERNANCE.md`, and `README.md` (#184).
+- Frontend: dedicated "Open Source 101" resources page (`/resources`) with curated, verified external guides covering Git basics, first pull requests, reading contributing guides, writing issue comments, and communicating with maintainers, integrated into Navbar and Footer navigation (#187).
 - Frontend: Dedicated Accessibility Statement page at `/accessibility` detailing compliance with WCAG 2.2 Level AA, keyboard operability, color-blind safe palette, known limitations matching audit results, problem reporting mechanisms, and footer links (#334).
 - Backend & Frontend: Repository recommendations ranked deterministically by skill overlap (#399). Added `backend/app/services/repo_recommendation_service.py` and `GET /api/matching/users/{username}/repositories`, reusing cached GitHub search and repository metadata responses (TTL + ETag) to stay within API limits while strictly excluding archived repositories. Added `RecommendedRepositoriesList` and `rankRepositoriesFromIssues` on the frontend showing open `good first issue` count, primary language, last activity, and direct links to matching issues (`docs/repository-recommendations.md`).
 
