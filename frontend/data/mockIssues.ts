@@ -58,7 +58,8 @@ export const MOCK_RECOMMENDED_ISSUES: IssueRecommendation[] = [
     repository: "vercel/next.js",
     url: "https://github.com/vercel/next.js/issues/1001",
     state: "open",
-    labels: ["good first issue", "accessibility", "frontend"],
+    labels: ["good first issue", "accessibility", "frontend", "hacktoberfest"],
+    topics: ["hacktoberfest"],
     comments: 4,
     created_at: "2026-10-15T10:00:00Z",
     updated_at: "2026-10-28T14:30:00Z",
@@ -72,6 +73,7 @@ export const MOCK_RECOMMENDED_ISSUES: IssueRecommendation[] = [
     explanation:
       "This issue directly matches your TypeScript experience and has clear acceptance criteria suitable for getting started in Next.js core.",
     difficulty: "Beginner",
+    stars: 125000,
     is_mock: true,
   },
   {
@@ -80,7 +82,8 @@ export const MOCK_RECOMMENDED_ISSUES: IssueRecommendation[] = [
     repository: "tiangolo/fastapi",
     url: "https://github.com/tiangolo/fastapi/issues/1002",
     state: "open",
-    labels: ["help wanted", "enhancement", "pydantic-v2"],
+    labels: ["help wanted", "enhancement", "pydantic-v2", "nsoc"],
+    topics: ["nsoc", "nwoc"],
     comments: 12,
     created_at: "2026-10-18T08:15:00Z",
     updated_at: "2026-10-29T11:20:00Z",
@@ -94,6 +97,7 @@ export const MOCK_RECOMMENDED_ISSUES: IssueRecommendation[] = [
     explanation:
       "A great match for backend Python developers comfortable with type annotations and modern async frameworks.",
     difficulty: "Intermediate",
+    stars: 75000,
     is_mock: true,
   },
   {
@@ -112,6 +116,7 @@ export const MOCK_RECOMMENDED_ISSUES: IssueRecommendation[] = [
     explanation:
       "Deep dive into React DOM reconciliation and SVG layout recalculation under heavy rendering workloads.",
     difficulty: "Advanced",
+    stars: 230000,
     is_mock: true,
   },
   {
@@ -125,10 +130,11 @@ export const MOCK_RECOMMENDED_ISSUES: IssueRecommendation[] = [
     created_at: "2026-10-05T12:00:00Z",
     updated_at: "2026-10-27T17:00:00Z",
     language: "Go",
-    match_score: 91,
+    match_score: 84,
     match_reasons: ["Matched primary skill: Go", "Network systems programming alignment"],
     explanation: "Requires familiarity with Go's net package and sync.Pool memory reuse patterns.",
     difficulty: "Advanced",
+    stars: 122000,
     is_mock: true,
   },
   {
@@ -142,11 +148,12 @@ export const MOCK_RECOMMENDED_ISSUES: IssueRecommendation[] = [
     created_at: "2026-10-22T09:30:00Z",
     updated_at: "2026-10-31T15:00:00Z",
     language: "Rust",
-    match_score: 88,
+    match_score: 83,
     match_reasons: ["Matched skill: Rust", "Beginner-friendly issue labeled good first issue"],
     explanation:
       "Straightforward Rust enhancement updating clap CLI error reporting and user guide documentation.",
     difficulty: "Beginner",
+    stars: 48000,
     is_mock: true,
   },
   {
@@ -165,21 +172,29 @@ export const MOCK_RECOMMENDED_ISSUES: IssueRecommendation[] = [
     explanation:
       "Builds on Tailwind compiler internals to format dynamic unit values across international locales.",
     difficulty: "Intermediate",
+    stars: 82000,
     is_mock: true,
   },
 ];
 
+import { filterIssuesByProgram } from "../utils/programs";
+
 export interface MockIssuesOptions {
   learningMode?: boolean;
   targetSkills?: string[];
+  filterBySkills?: boolean;
+  program?: string;
 }
 
 /**
- * Returns mock recommended issues filtered or prioritized by user skills.
+ * Returns mock recommended issues filtered or prioritized by user skills and optional program.
  * Falls back to the full mock set if no skills match.
  *
  * When options.learningMode is true with chosen targetSkills, ranks
  * beginner-friendly issues in the chosen skills higher.
+ *
+ * When options.program is specified (e.g. "hacktoberfest", "nsoc"), filters to only
+ * issues carrying that program's labels or topics.
  */
 export function getMockRecommendedIssues(
   skills?: string[] | SkillItem[] | null,
@@ -217,6 +232,10 @@ export function getMockRecommendedIssues(
     });
 
     baseList = scored.sort((a, b) => (b.match_score ?? 0) - (a.match_score ?? 0));
+  }
+
+  if (options?.program) {
+    baseList = filterIssuesByProgram(baseList, options.program);
   }
 
   if (options?.learningMode && options?.targetSkills && options.targetSkills.length > 0) {
