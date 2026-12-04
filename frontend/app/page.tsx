@@ -151,6 +151,7 @@ export default function Home() {
     analyzerState.status === "error" || analyzerState.status === "rate-limited"
       ? analyzerState.message
       : "";
+  const errorSuggestion = analyzerState.status === "error" ? analyzerState.suggestion : undefined;
   const serviceError = analyzerState.status === "error" ? analyzerState.serviceError : undefined;
   const lastAnalyzed = analyzerState.status === "idle" ? "" : analyzerState.username;
   const canRetry =
@@ -693,6 +694,8 @@ export default function Home() {
       dispatchAnalyzer({
         type: "validation-error",
         message: validation.error || "Please enter a valid GitHub username.",
+        suggestion:
+          "GitHub usernames must contain only alphanumeric characters and single hyphens, without leading or trailing hyphens.",
       });
       setAnalysisStep("idle");
       return;
@@ -758,6 +761,44 @@ export default function Home() {
       setAnalysisStep("detecting-skills");
       const skillsData = await fetchUserSkills(cleanUsername, { signal: searchSignal });
 
+      // Case: User exists but has no public repositories
+      if (profileData.public_repositories === 0) {
+        const resolution = resolveAnalyzerErrorDetails(422, {
+          username: cleanUsername,
+          code: "NO_PUBLIC_REPOSITORIES",
+        });
+        dispatchAnalyzer({
+          type: "error",
+          requestId,
+          message: resolution.message,
+          suggestion: resolution.suggestion,
+          errorCode: "NO_PUBLIC_REPOSITORIES",
+          canRetry: false,
+        });
+        return;
+      }
+
+      // Case: User exists but only has forked repositories (0 original repos analyzed)
+      if (
+        profileData.public_repositories > 0 &&
+        skillsData.total_repositories_analyzed === 0 &&
+        (!skillsData.skills || skillsData.skills.length === 0)
+      ) {
+        const resolution = resolveAnalyzerErrorDetails(422, {
+          username: cleanUsername,
+          code: "ONLY_FORKS",
+        });
+        dispatchAnalyzer({
+          type: "error",
+          requestId,
+          message: resolution.message,
+          suggestion: resolution.suggestion,
+          errorCode: "ONLY_FORKS",
+          canRetry: false,
+        });
+        return;
+      }
+
       dispatchAnalyzer({
         type: "success",
         requestId,
@@ -792,10 +833,16 @@ export default function Home() {
           username: cleanUsername,
           endpoint: `/api/github/users/${cleanUsername}`,
         });
+        const resolution = resolveAnalyzerErrorDetails(err, {
+          username: cleanUsername,
+          code: "UPSTREAM_FAILURE",
+        });
         dispatchAnalyzer({
           type: "error",
           requestId,
-          message: details.message,
+          message: resolution.message || details.message,
+          suggestion: resolution.suggestion,
+          errorCode: "UPSTREAM_FAILURE",
           canRetry: true,
           serviceError: details,
         });
@@ -803,15 +850,78 @@ export default function Home() {
       }
 
       if (err instanceof ApiClientError) {
-        if (err.status === 404) {
+        if (err.status === 404 || err.code === "USER_NOT_FOUND" || err.code === "NOT_FOUND") {
+          const resolution = resolveAnalyzerErrorDetails(404, {
+            username: cleanUsername,
+            code: "USER_NOT_FOUND",
+          });
           dispatchAnalyzer({
             type: "error",
             requestId,
-            message: resolveAnalyzerErrorMessage(404, { username: cleanUsername }),
+            message: resolution.message,
+            suggestion: resolution.suggestion,
+            errorCode: "USER_NOT_FOUND",
             canRetry: true,
           });
           return;
         }
+
+        if (err.code === "ONLY_FORKS") {
+          const resolution = resolveAnalyzerErrorDetails(422, {
+            username: cleanUsername,
+            code: "ONLY_FORKS",
+          });
+          dispatchAnalyzer({
+            type: "error",
+            requestId,
+            message: resolution.message,
+            suggestion: resolution.suggestion,
+            errorCode: "ONLY_FORKS",
+            canRetry: false,
+          });
+          return;
+        }
+
+        if (
+          err.code === "NO_PUBLIC_REPOSITORIES" ||
+          (err.status === 422 && err.code !== "ONLY_FORKS")
+        ) {
+          const resolution = resolveAnalyzerErrorDetails(422, {
+            username: cleanUsername,
+            code: "NO_PUBLIC_REPOSITORIES",
+          });
+          dispatchAnalyzer({
+            type: "error",
+            requestId,
+            message: resolution.message,
+            suggestion: resolution.suggestion,
+            errorCode: "NO_PUBLIC_REPOSITORIES",
+            canRetry: false,
+          });
+          return;
+        }
+
+        if (
+          err.status === 502 ||
+          err.status === 504 ||
+          err.code === "UPSTREAM_FAILURE" ||
+          err.code === "UPSTREAM_SERVICE_ERROR"
+        ) {
+          const resolution = resolveAnalyzerErrorDetails(err.status, {
+            username: cleanUsername,
+            code: "UPSTREAM_FAILURE",
+          });
+          dispatchAnalyzer({
+            type: "error",
+            requestId,
+            message: resolution.message,
+            suggestion: resolution.suggestion,
+            errorCode: "UPSTREAM_FAILURE",
+            canRetry: true,
+          });
+          return;
+        }
+
         if (err.status === 429) {
           dispatchAnalyzer({
             type: "rate-limited",
@@ -823,11 +933,15 @@ export default function Home() {
           return;
         }
       }
+
+      const resolution = resolveAnalyzerErrorDetails(err, { username: cleanUsername });
       dispatchAnalyzer({
         type: "error",
         requestId,
-        message: sanitizeErrorMessage(resolveAnalyzerErrorMessage(err)),
-        canRetry: true,
+        message: sanitizeErrorMessage(resolution.message),
+        suggestion: resolution.suggestion,
+        errorCode: resolution.errorCode,
+        canRetry: resolution.canRetry,
       });
     } finally {
       isAnalyzingRef.current = false;
@@ -1350,14 +1464,14 @@ export default function Home() {
                 </div>
               )}
 
-              {/* Accessible Error Alert (WCAG 2.1 AA: Assertive live region for validation/404/429) */}
+              {/* Accessible Error Alert (WCAG 2.1 AA: Assertive live region for validation/404/429/edge cases) */}
               {error && !serviceError && (
                 <div
                   id="analyzer-error"
                   role="alert"
                   aria-live="assertive"
                   aria-atomic="true"
-                  className="mt-4 flex flex-col items-center justify-center gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-center text-sm font-medium text-red-300 sm:flex-row"
+                  className="mt-4 flex flex-col items-center justify-between gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-center sm:flex-row sm:text-left"
                 >
                   <span>{error}</span>
                   {canRetry && lastAnalyzed && !isAnalyzing && (
