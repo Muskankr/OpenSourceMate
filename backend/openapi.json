@@ -95,6 +95,36 @@
         "title": "AuthSessionSerializer",
         "type": "object"
       },
+      "ContributionRequirementsResponseSerializer": {
+        "description": "Response envelope for repository contribution requirements.",
+        "properties": {
+          "cla_dco": {
+            "$ref": "#/components/schemas/RequirementItemSerializer"
+          },
+          "code_of_conduct": {
+            "$ref": "#/components/schemas/RequirementItemSerializer"
+          },
+          "contributing": {
+            "$ref": "#/components/schemas/RequirementItemSerializer"
+          },
+          "license": {
+            "$ref": "#/components/schemas/RequirementItemSerializer"
+          },
+          "repository": {
+            "description": "Repository full name, e.g. owner/repo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository",
+          "contributing",
+          "code_of_conduct",
+          "license",
+          "cla_dco"
+        ],
+        "title": "ContributionRequirementsResponseSerializer",
+        "type": "object"
+      },
       "ErrorDetailSerializer": {
         "properties": {
           "code": {
@@ -771,6 +801,55 @@
           "repository_count"
         ],
         "title": "RepositoryListSerializer",
+        "type": "object"
+      },
+      "RequirementItemSerializer": {
+        "description": "Serializer for a single detected contribution requirement item.",
+        "properties": {
+          "detected": {
+            "description": "Whether the requirement file or signal was detected",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "default": "unknown",
+            "description": "Status: 'present' or 'unknown'",
+            "type": "string"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "detected"
+        ],
+        "title": "RequirementItemSerializer",
         "type": "object"
       },
       "SkillEvidenceRepository": {
@@ -2517,6 +2596,43 @@
           }
         },
         "summary": "Evaluate repository contributor-friendliness checklist"
+      }
+    },
+    "/api/v1/repositories/requirements": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "repo",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContributionRequirementsResponseSerializer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseSerializer"
+                }
+              }
+            },
+            "description": "Unified error envelope for non-success HTTP responses."
+          }
+        },
+        "summary": "Evaluate repository contribution requirements"
       }
     },
     "/api/v1/skills/analyze-text": {

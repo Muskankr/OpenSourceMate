@@ -24,6 +24,15 @@ export interface AuthSessionSerializer {
   username?: string | null;
 }
 
+export interface ContributionRequirementsResponseSerializer {
+  cla_dco: RequirementItemSerializer;
+  code_of_conduct: RequirementItemSerializer;
+  contributing: RequirementItemSerializer;
+  license: RequirementItemSerializer;
+  /** Repository full name, e.g. owner/repo */
+  repository: string;
+}
+
 export interface ErrorDetailSerializer {
   /** Unique machine-readable error code */
   code: string;
@@ -189,6 +198,16 @@ export interface RepositoryListSerializer {
   username: string;
 }
 
+export interface RequirementItemSerializer {
+  /** Whether the requirement file or signal was detected */
+  detected: boolean;
+  name?: string | null;
+  /** Status: 'present' or 'unknown' */
+  status?: string;
+  type?: string | null;
+  url?: string | null;
+}
+
 export interface SkillEvidenceRepository {
   bytes?: number | null;
   last_updated?: string | null;
@@ -238,6 +257,7 @@ export interface ApiComponents {
     ApiEndpointInfoSerializer: ApiEndpointInfoSerializer;
     ApiVersionOverviewSerializer: ApiVersionOverviewSerializer;
     AuthSessionSerializer: AuthSessionSerializer;
+    ContributionRequirementsResponseSerializer: ContributionRequirementsResponseSerializer;
     ErrorDetailSerializer: ErrorDetailSerializer;
     ErrorResponseSerializer: ErrorResponseSerializer;
     ExtendedGitHubUserProfileSerializer: ExtendedGitHubUserProfileSerializer;
@@ -254,6 +274,7 @@ export interface ApiComponents {
     RepositoryItemSerializer: RepositoryItemSerializer;
     RepositoryLanguageBreakdownSerializer: RepositoryLanguageBreakdownSerializer;
     RepositoryListSerializer: RepositoryListSerializer;
+    RequirementItemSerializer: RequirementItemSerializer;
     SkillEvidenceRepository: SkillEvidenceRepository;
     SkillItemSerializer: SkillItemSerializer;
     TopRepositoriesResponseSerializer: TopRepositoriesResponseSerializer;
@@ -541,6 +562,14 @@ export interface ApiPaths {
         repo: string;
       };
       response: Record<string, unknown>;
+    };
+  };
+  "/api/v1/repositories/requirements": {
+    get: {
+      query: {
+        repo: string;
+      };
+      response: ContributionRequirementsResponseSerializer;
     };
   };
   "/api/v1/skills/analyze-text": {

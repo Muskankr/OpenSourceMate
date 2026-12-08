@@ -6,6 +6,7 @@ import { inferIssueDifficulty, type IssueDifficulty } from "../data/mockIssues";
 import { getLabelExplanation, LABEL_GLOSSARY } from "../data/labelGlossary";
 import ResponsivenessBadge from "./ResponsivenessBadge";
 import FriendlinessBadge from "./FriendlinessBadge";
+import ContributionRequirementsChips from "./ContributionRequirementsChips";
 import IssueClarityBadge from "./IssueClarityBadge";
 import FirstPrChecklistPanel from "./FirstPrChecklistPanel";
 import TimeAgo from "./TimeAgo";
@@ -321,6 +322,13 @@ export default function IssueCard({
               )}
             </div>
           )}
+
+          {/* Contribution Requirements Chips (Issue #417) */}
+          <ContributionRequirementsChips
+            repository={issue.repository}
+            theme={theme}
+            className="mt-2.5"
+          />
 
           {/* Explanation if present */}
           {issue.explanation && (

@@ -7,6 +7,7 @@
 import type {
   ApiVersionOverviewSerializer,
   AuthSessionSerializer,
+  ContributionRequirementsResponseSerializer,
   ExtendedGitHubUserProfileSerializer,
   HealthDiagnosticsSerializer,
   HealthResponseSerializer,
@@ -293,6 +294,12 @@ export function createGeneratedApiClient(
     },
     getApiV1RepositoriesFriendliness(options: { query: { repo: string }; signal?: AbortSignal }): Promise<Record<string, unknown>> {
       return execute<Record<string, unknown>>(`${normalizeV1Path("/api/v1/repositories/friendliness", v1Prefix)}${buildQueryString(options.query)}`, {
+        method: "GET",
+        signal: options.signal,
+      });
+    },
+    getApiV1RepositoriesRequirements(options: { query: { repo: string }; signal?: AbortSignal }): Promise<ContributionRequirementsResponseSerializer> {
+      return execute<ContributionRequirementsResponseSerializer>(`${normalizeV1Path("/api/v1/repositories/requirements", v1Prefix)}${buildQueryString(options.query)}`, {
         method: "GET",
         signal: options.signal,
       });
