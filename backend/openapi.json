@@ -2266,6 +2266,21 @@
               "default": 0,
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "learning_goal",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
           }
         ],
         "responses": {

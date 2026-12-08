@@ -496,6 +496,7 @@ export interface ApiPaths {
         program?: string | null;
         limit?: number;
         cursor?: number;
+        learning_goal?: string | null;
       };
       response: Record<string, unknown>;
     };

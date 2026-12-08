@@ -353,6 +353,7 @@ export interface FetchMatchedIssuesOptions extends RequestOptions {
   program?: string;
   limit?: number;
   cursor?: number;
+  learning_goal?: string;
 }
 
 /**
@@ -382,6 +383,9 @@ export async function fetchMatchedIssues(
   }
   if (options?.cursor !== undefined) {
     query.append("cursor", options.cursor.toString());
+  }
+  if (options?.learning_goal) {
+    query.append("learning_goal", options.learning_goal.trim());
   }
   const queryString = query.toString() ? `?${query.toString()}` : "";
   return typedRequest<MatchedIssuesResponse>(
