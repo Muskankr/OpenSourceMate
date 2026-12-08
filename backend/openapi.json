@@ -651,6 +651,69 @@
         "title": "RepositoryDetailsSerializer",
         "type": "object"
       },
+      "RepositoryHealthResponseSerializer": {
+        "description": "Repository health signal evaluation serializer.",
+        "properties": {
+          "days_since_last_commit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "median_response_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "merged_pr_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "repository": {
+            "description": "Repository full name, e.g. owner/repo",
+            "type": "string"
+          },
+          "rule_explanation": {
+            "description": "Rule-based explanation of the assigned health status",
+            "type": "string"
+          },
+          "sample_count": {
+            "default": 0,
+            "type": "integer"
+          },
+          "status": {
+            "description": "Health status rating: Active, Slow, Inactive, or Unknown",
+            "type": "string"
+          },
+          "tooltip_text": {
+            "description": "Detailed tooltip explaining the computed health numbers",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository",
+          "status",
+          "tooltip_text",
+          "rule_explanation"
+        ],
+        "title": "RepositoryHealthResponseSerializer",
+        "type": "object"
+      },
       "RepositoryItemSerializer": {
         "properties": {
           "description": {
@@ -2517,6 +2580,43 @@
           }
         },
         "summary": "Evaluate repository contributor-friendliness checklist"
+      }
+    },
+    "/api/v1/repositories/health": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "repo",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepositoryHealthResponseSerializer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseSerializer"
+                }
+              }
+            },
+            "description": "Unified error envelope for non-success HTTP responses."
+          }
+        },
+        "summary": "Evaluate repository health signals"
       }
     },
     "/api/v1/skills/analyze-text": {

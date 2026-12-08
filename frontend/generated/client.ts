@@ -16,6 +16,7 @@ import type {
   PastedTextAnalysisResponse,
   ReadinessResponseSerializer,
   RepositoryDetailsSerializer,
+  RepositoryHealthResponseSerializer,
   RepositoryListSerializer,
   TopRepositoriesResponseSerializer,
   UserSkillsSerializer,
@@ -293,6 +294,12 @@ export function createGeneratedApiClient(
     },
     getApiV1RepositoriesFriendliness(options: { query: { repo: string }; signal?: AbortSignal }): Promise<Record<string, unknown>> {
       return execute<Record<string, unknown>>(`${normalizeV1Path("/api/v1/repositories/friendliness", v1Prefix)}${buildQueryString(options.query)}`, {
+        method: "GET",
+        signal: options.signal,
+      });
+    },
+    getApiV1RepositoriesHealth(options: { query: { repo: string }; signal?: AbortSignal }): Promise<RepositoryHealthResponseSerializer> {
+      return execute<RepositoryHealthResponseSerializer>(`${normalizeV1Path("/api/v1/repositories/health", v1Prefix)}${buildQueryString(options.query)}`, {
         method: "GET",
         signal: options.signal,
       });

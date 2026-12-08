@@ -159,6 +159,21 @@ export interface RepositoryDetailsSerializer {
   url: string;
 }
 
+export interface RepositoryHealthResponseSerializer {
+  days_since_last_commit?: number | null;
+  median_response_hours?: number | null;
+  merged_pr_share?: number | null;
+  /** Repository full name, e.g. owner/repo */
+  repository: string;
+  /** Rule-based explanation of the assigned health status */
+  rule_explanation: string;
+  sample_count?: number;
+  /** Health status rating: Active, Slow, Inactive, or Unknown */
+  status: string;
+  /** Detailed tooltip explaining the computed health numbers */
+  tooltip_text: string;
+}
+
 export interface RepositoryItemSerializer {
   description?: string | null;
   forks?: number;
@@ -251,6 +266,7 @@ export interface ApiComponents {
     PastedTextAnalysisResponse: PastedTextAnalysisResponse;
     ReadinessResponseSerializer: ReadinessResponseSerializer;
     RepositoryDetailsSerializer: RepositoryDetailsSerializer;
+    RepositoryHealthResponseSerializer: RepositoryHealthResponseSerializer;
     RepositoryItemSerializer: RepositoryItemSerializer;
     RepositoryLanguageBreakdownSerializer: RepositoryLanguageBreakdownSerializer;
     RepositoryListSerializer: RepositoryListSerializer;
@@ -541,6 +557,14 @@ export interface ApiPaths {
         repo: string;
       };
       response: Record<string, unknown>;
+    };
+  };
+  "/api/v1/repositories/health": {
+    get: {
+      query: {
+        repo: string;
+      };
+      response: RepositoryHealthResponseSerializer;
     };
   };
   "/api/v1/skills/analyze-text": {
