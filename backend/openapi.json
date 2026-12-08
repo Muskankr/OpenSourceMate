@@ -2250,6 +2250,18 @@
             }
           },
           {
+            "description": "Maximum recommendations from the same repository (diversity cap)",
+            "in": "query",
+            "name": "max_per_repo",
+            "required": false,
+            "schema": {
+              "default": 3,
+              "description": "Maximum recommendations from the same repository (diversity cap)",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
             "in": "query",
             "name": "limit",
             "required": false,
