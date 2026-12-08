@@ -347,6 +347,18 @@ export interface ApiPaths {
       response: AuthSessionSerializer;
     };
   };
+  "/api/v1/badge/{username}.svg": {
+    get: {
+      path: {
+        username: string;
+      };
+      query: {
+        theme?: string;
+        refresh?: boolean;
+      };
+      response: Record<string, unknown>;
+    };
+  };
   "/api/v1/github/repos/{owner}/{repo}": {
     get: {
       path: {

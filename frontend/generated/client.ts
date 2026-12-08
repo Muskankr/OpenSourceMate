@@ -167,6 +167,12 @@ export function createGeneratedApiClient(
         signal: options.signal,
       });
     },
+    getApiV1BadgeUsernameSvg(options: { path: { username: string }; query?: { theme?: string; refresh?: boolean }; signal?: AbortSignal }): Promise<Record<string, unknown>> {
+      return execute<Record<string, unknown>>(`${normalizeV1Path(`/api/v1/badge/${encodeURIComponent(String(options.path.username))}.svg`, v1Prefix)}${buildQueryString(options.query)}`, {
+        method: "GET",
+        signal: options.signal,
+      });
+    },
     getApiV1GithubReposByOwnerByRepo(options: { path: { owner: string; repo: string }; query?: { refresh?: boolean }; signal?: AbortSignal }): Promise<RepositoryDetailsSerializer> {
       return execute<RepositoryDetailsSerializer>(`${normalizeV1Path(`/api/v1/github/repos/${encodeURIComponent(String(options.path.owner))}/${encodeURIComponent(String(options.path.repo))}`, v1Prefix)}${buildQueryString(options.query)}`, {
         method: "GET",
