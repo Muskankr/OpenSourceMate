@@ -7,6 +7,7 @@
 import type {
   ApiVersionOverviewSerializer,
   AuthSessionSerializer,
+  DiscoveredRepositoriesResponseSerializer,
   ExtendedGitHubUserProfileSerializer,
   HealthDiagnosticsSerializer,
   HealthResponseSerializer,
@@ -295,6 +296,12 @@ export function createGeneratedApiClient(
     },
     getApiV1Ready(options: { signal?: AbortSignal } = {}): Promise<ReadinessResponseSerializer> {
       return execute<ReadinessResponseSerializer>(`${normalizeV1Path("/api/v1/ready", v1Prefix)}`, {
+        method: "GET",
+        signal: options.signal,
+      });
+    },
+    getApiV1RepositoriesDiscover(options: { query?: { language?: string | null; languages?: string | null; username?: string | null; min_stars?: number; max_stars?: number | null; limit?: number }; signal?: AbortSignal } = {}): Promise<DiscoveredRepositoriesResponseSerializer> {
+      return execute<DiscoveredRepositoriesResponseSerializer>(`${normalizeV1Path("/api/v1/repositories/discover", v1Prefix)}${buildQueryString(options.query)}`, {
         method: "GET",
         signal: options.signal,
       });
