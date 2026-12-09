@@ -43,6 +43,7 @@ import { KeyboardShortcutsDialog } from "../components/KeyboardShortcutsDialog";
 import OnboardingTour, { ONBOARDING_TOUR_STORAGE_KEY } from "../components/OnboardingTour";
 import { issueMatchesProgram } from "../utils/programs";
 import { hiddenIssueId, useHiddenIssues } from "../hooks/useHiddenIssues";
+import { useIssueKeyboardNavigation } from "../hooks/useIssueKeyboardNavigation";
 import {
   computeIssueFacets,
   extractAvailableCustomLabels,
@@ -113,7 +114,6 @@ export default function Home() {
   const [activeSection, setActiveSection] = useState<string>("analyzer");
   const usernameInputRef = useRef<HTMLInputElement>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const [selectedIssueIndex, setSelectedIssueIndex] = useState<number>(-1);
 
   // IntersectionObserver for active section highlighting in the navbar
   useEffect(() => {
@@ -611,6 +611,16 @@ export default function Home() {
     searchQuery,
   ]);
 
+  // Keyboard navigation for results list (j/k to move, o/Enter to open, ? for help) (Issue #449)
+  const {
+    focusedIndex: focusedRecommendationIndex,
+    isHelpOpen: isShortcutsHelpOpen,
+    setIsHelpOpen: setIsShortcutsHelpOpen,
+  } = useIssueKeyboardNavigation({
+    issues: filteredRecommendations,
+    enabled: filteredRecommendations.length > 0,
+  });
+
   // Client-side faceted counts for language and label filters (Issue #521)
   const recommendationFacets = useMemo(
     () =>
@@ -645,68 +655,31 @@ export default function Home() {
     ]
   );
 
-  // Reset selected issue index when filtered list shrinks or clears
+  // Focus input with "/" shortcut
   useEffect(() => {
-    if (filteredRecommendations.length === 0) {
-      setSelectedIssueIndex(-1);
-    } else if (selectedIssueIndex >= filteredRecommendations.length) {
-      setSelectedIssueIndex(filteredRecommendations.length - 1);
-    }
-  }, [filteredRecommendations.length, selectedIssueIndex]);
-
-  // Global keyboard shortcuts: "/" (focus input), "?" (help dialog), "j"/"k" (navigate issues), "o" (open selected issue)
-  useEffect(() => {
-    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+    const handleFocusInputShortcut = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-
       const activeEl = document.activeElement;
       const isEditing =
         activeEl instanceof HTMLInputElement ||
         activeEl instanceof HTMLTextAreaElement ||
         activeEl instanceof HTMLSelectElement ||
         (activeEl as HTMLElement)?.isContentEditable;
-
       if (isEditing) return;
 
       if (e.key === "/") {
         e.preventDefault();
         usernameInputRef.current?.focus();
         usernameInputRef.current?.select();
-        return;
-      }
-
-      if (e.key === "?") {
+      } else if (e.key === "?" && filteredRecommendations.length === 0) {
         e.preventDefault();
         setShortcutsOpen((prev) => !prev);
-        return;
-      }
-
-      if (shortcutsOpen || filteredRecommendations.length === 0) return;
-
-      if (e.key === "j") {
-        e.preventDefault();
-        setSelectedIssueIndex((prev) =>
-          prev < filteredRecommendations.length - 1 ? prev + 1 : 0
-        );
-      } else if (e.key === "k") {
-        e.preventDefault();
-        setSelectedIssueIndex((prev) =>
-          prev > 0 ? prev - 1 : filteredRecommendations.length - 1
-        );
-      } else if (e.key === "o") {
-        if (selectedIssueIndex >= 0 && selectedIssueIndex < filteredRecommendations.length) {
-          e.preventDefault();
-          const targetIssue = filteredRecommendations[selectedIssueIndex];
-          if (targetIssue?.url) {
-            window.open(targetIssue.url, "_blank", "noopener,noreferrer");
-          }
-        }
       }
     };
 
-    window.addEventListener("keydown", handleGlobalKeyDown);
-    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
-  }, [filteredRecommendations, selectedIssueIndex, shortcutsOpen]);
+    window.addEventListener("keydown", handleFocusInputShortcut);
+    return () => window.removeEventListener("keydown", handleFocusInputShortcut);
+  }, [filteredRecommendations.length]);
 
   const hasActiveFilters =
     languageFilter !== "all" ||
@@ -2295,7 +2268,7 @@ export default function Home() {
                   {/* Issue list */}
                   {!loadingMatching && filteredRecommendations.length > 0 && (
                     <div className="mt-6 space-y-4">
-                      {filteredRecommendations.map((issue, index) => (
+                      {filteredRecommendations.map((issue, idx) => (
                         <IssueCard
                           key={issue.id}
                           issue={issue}
@@ -2303,9 +2276,11 @@ export default function Home() {
                           isMock={isDemoData}
                           username={profile?.username || username}
                           isHidden={isHidden(issue)}
-                          isSelected={index === selectedIssueIndex}
+                          isSelected={idx === focusedRecommendationIndex}
                           onHide={() => hideIssue(issue)}
                           onRestore={() => restoreIssue(issue)}
+                          isFocused={focusedRecommendationIndex === idx}
+                          issueIndex={idx}
                         />
                       ))}
 
@@ -2342,6 +2317,13 @@ export default function Home() {
                           </button>
                         </div>
                       )}
+                    </div>
+                  )}
+
+                  {/* Screen reader live announcement for keyboard navigation */}
+                  {focusedRecommendationIndex >= 0 && focusedRecommendationIndex < filteredRecommendations.length && (
+                    <div className="sr-only" aria-live="polite" aria-atomic="true">
+                      Selected issue {focusedRecommendationIndex + 1} of {filteredRecommendations.length}: {filteredRecommendations[focusedRecommendationIndex].title} in {filteredRecommendations[focusedRecommendationIndex].repository}
                     </div>
                   )}
                 </div>
@@ -2535,10 +2517,13 @@ export default function Home() {
           </div>
         </footer>
 
-        {/* Keyboard Shortcuts Help Dialog (Issue #438) */}
+        {/* Keyboard Shortcuts Help Dialog (Issue #438 / #449) */}
         <KeyboardShortcutsDialog
-          isOpen={shortcutsOpen}
-          onClose={() => setShortcutsOpen(false)}
+          isOpen={shortcutsOpen || isShortcutsHelpOpen}
+          onClose={() => {
+            setShortcutsOpen(false);
+            setIsShortcutsHelpOpen(false);
+          }}
           theme={theme}
         />
 

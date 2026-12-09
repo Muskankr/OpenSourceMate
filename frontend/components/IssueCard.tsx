@@ -21,6 +21,8 @@ export interface IssueCardProps {
   isSelected?: boolean;
   onHide?: () => void;
   onRestore?: () => void;
+  isFocused?: boolean;
+  issueIndex?: number;
   onSelect?: (issue: IssueRecommendation) => void;
   onOpenRepoDetails?: (repository: string, triggerElement: HTMLElement) => void;
   onFindSimilar?: (issue: IssueRecommendation) => Promise<SimilarIssuesResponse>;
@@ -35,6 +37,8 @@ export default function IssueCard({
   isSelected = false,
   onHide,
   onRestore,
+  isFocused = false,
+  issueIndex,
   onSelect,
   onOpenRepoDetails,
   onFindSimilar,
@@ -133,11 +137,15 @@ export default function IssueCard({
       aria-selected={isSelected}
       data-testid="issue-card"
       aria-label={`${issue.title} in ${issue.repository}`}
+      aria-current={isFocused ? "true" : undefined}
+      data-issue-index={issueIndex}
+      data-focused={isFocused ? "true" : undefined}
+      tabIndex={isFocused ? 0 : undefined}
       className={`rounded-2xl border p-5 transition-all duration-200 hover:border-purple-500/40 ${
-        isSelected
+        isFocused || isSelected
           ? isDark
-            ? "border-purple-400 ring-2 ring-purple-500 bg-purple-500/[0.08]"
-            : "border-purple-500 ring-2 ring-purple-500 bg-purple-50/80 shadow-md"
+            ? "border-purple-400 bg-purple-500/10 ring-2 ring-purple-400 ring-offset-2 ring-offset-slate-950 shadow-lg shadow-purple-500/20"
+            : "border-purple-500 bg-purple-50 ring-2 ring-purple-500 ring-offset-2 ring-offset-white shadow-md shadow-purple-500/20"
           : isDark
             ? "border-white/10 bg-white/[0.025] hover:bg-white/[0.04]"
             : "border-gray-200 bg-white shadow-sm hover:shadow-md"
