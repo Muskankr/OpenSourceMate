@@ -66,7 +66,9 @@ import {
   cancelPendingSearch,
   isAbortError,
   ApiClientError,
+  getAtomFeedUrl,
 } from "../utils/apiClient";
+import SubscribeFeedButton from "../components/SubscribeFeedButton";
 import {
   isNetworkOrServerError,
   resolveServiceErrorDetails,
@@ -266,6 +268,22 @@ export default function Home() {
       }
     }
   }, [isOnline]);
+
+  // Dynamic Atom feed discovery link in <head> for feed readers and browser extensions
+  useEffect(() => {
+    const activeUser = profile?.username || username;
+    if (!activeUser || typeof document === "undefined") return;
+    const feedUrl = getAtomFeedUrl(activeUser, { program: selectedProgram || undefined });
+    let link = document.querySelector<HTMLLinkElement>("link[type='application/atom+xml']");
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "alternate";
+      link.type = "application/atom+xml";
+      document.head.appendChild(link);
+    }
+    link.title = `OpenSourceMate matches for @${activeUser}`;
+    link.href = feedUrl;
+  }, [profile?.username, username, selectedProgram]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
