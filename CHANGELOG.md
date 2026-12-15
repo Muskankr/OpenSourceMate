@@ -7,6 +7,7 @@ All notable changes to OpenSourceMate are recorded here. The format follows
 
 ### Added
 
+- Matching: 'I want to learn' goal mode on analyzer and results pages that returns open beginner issues in the target language or framework, ranked by approachability (small scope, active maintainers) instead of skill overlap and clearly badged as stretch opportunities (#418).
 - Frontend: Team Skill Matrix (`/team`) allowing parallel analysis of up to five GitHub usernames, computing collective skill coverage, shared competencies, and spotlighting technologies only one person knows, with per-user error isolation and an accessible table view (#424).
 - Frontend: Issue detail drawer with safely rendered Markdown, strict zero-dependency XSS sanitization, long body truncation with "Show more", comment count, labels, and accessible keyboard navigation (Escape key and focus trapping) (#340).
 - Frontend: Dedicated Accessibility Statement page at `/accessibility` detailing compliance with WCAG 2.2 Level AA, keyboard operability, color-blind safe palette, known limitations matching audit results, problem reporting mechanisms, and footer links (#334).
