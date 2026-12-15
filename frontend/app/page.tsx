@@ -1013,6 +1013,14 @@ export default function Home() {
               </Link>
 
               <Link
+                href="/saved"
+                data-testid="nav-saved-link"
+                className="rounded-lg px-2 py-1 transition hover:text-purple-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+              >
+                Saved
+              </Link>
+
+              <Link
                 href="/team"
                 className="rounded-lg px-2 py-1 transition hover:text-purple-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
               >
@@ -1132,6 +1140,14 @@ export default function Home() {
                   className="rounded-xl px-3 py-2 transition hover:bg-white/10"
                 >
                   {t("nav.compare", "Compare")}
+                </Link>
+
+                <Link
+                  href="/saved"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl px-3 py-2 transition hover:bg-white/10"
+                >
+                  Saved Issues
                 </Link>
 
                 <div
