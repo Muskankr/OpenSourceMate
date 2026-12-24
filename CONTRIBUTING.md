@@ -1,8 +1,10 @@
 # Contributing to OpenSourceMate
 
+
 Thank you for your interest in contributing to **OpenSourceMate**! OpenSourceMate is an open-source platform that analyzes developer profiles to recommend relevant open-source contribution opportunities. We welcome contributions from developers of all skill levels.
 
 ---
+
 
 ## Table of Contents
 
