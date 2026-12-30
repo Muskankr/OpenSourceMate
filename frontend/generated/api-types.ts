@@ -589,6 +589,7 @@ export interface ApiPaths {
         max_per_repo?: number;
         limit?: number;
         cursor?: number;
+        learning_goal?: string | null;
       };
       response: Record<string, unknown>;
     };
