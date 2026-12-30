@@ -2,7 +2,7 @@
 
 OpenSourceMate ranks open-source issues for developers using a transparent, multi-factor compatibility scoring formula.
 
-All scoring weights, multipliers, point caps, and thresholds are defined explicitly to eliminate magic numbers and ensure complete reproducibility.
+All scoring weights, multipliers, point caps, and thresholds are defined explicitly in a typed configuration object (`ScoringConfig` in `backend/app/services/scoring_config.py`). There are no magic numbers embedded in the scoring algorithm, ensuring complete reproducibility.
 
 ---
 
@@ -77,7 +77,42 @@ $$\text{Raw Score} = S_{\text{lang}} + S_{\text{text}} + S_{\text{embedding}} + 
 
 ---
 
-## 3. Repository Diversity Cap (#446)
+## 3. Local Score Breakdown Tool
+
+OpenSourceMate includes a dedicated command-line script to inspect the complete point breakdown for any profile and issue without network access:
+
+```bash
+# Run with sample data
+python scripts/explain_score.py
+
+# Output formatted JSON
+python scripts/explain_score.py --json
+```
+
+---
+
+## 4. Customizing Weights in Code or Tests
+
+To test alternative scoring weights or experiment with custom rankings:
+
+```python
+from app.services.matching_service import calculate_issue_score
+from app.services.scoring_config import ScoringConfig
+
+# Define custom configuration
+custom_config = ScoringConfig(
+    language_match_weight=50.0,
+    good_first_issue_bonus=30,
+)
+
+# Pass config into calculate_issue_score
+result = calculate_issue_score(issue, user_skills, config=custom_config)
+print(result["score"])
+```
+
+---
+
+## 5. Repository Diversity Cap (#446)
 
 When searching for beginner-friendly issues, a single highly active repository with dozens of labeled issues could easily monopolize all top positions in the result list. To guarantee developers see a diverse range of projects and technologies, OpenSourceMate applies a repository diversity cap.
 
@@ -92,7 +127,7 @@ When searching for beginner-friendly issues, a single highly active repository w
 
 ---
 
-## 4. Customizing Diversity Cap in Code
+## 6. Customizing Diversity Cap in Code
 
 ### Backend Usage
 ```python
