@@ -7,6 +7,7 @@ import { getLabelExplanation, LABEL_GLOSSARY } from "../data/labelGlossary";
 import { fetchSimilarIssues } from "../utils/apiClient";
 import ResponsivenessBadge from "./ResponsivenessBadge";
 import FriendlinessBadge from "./FriendlinessBadge";
+import HealthBadge from "./HealthBadge";
 import IssueClarityBadge from "./IssueClarityBadge";
 import FirstPrChecklistPanel from "./FirstPrChecklistPanel";
 import TimeAgo from "./TimeAgo";
@@ -159,6 +160,9 @@ export default function IssueCard({
             <span className={`font-semibold ${isDark ? "text-purple-400" : "text-purple-600"}`}>
               {issue.repository}
             </span>
+
+            {/* Repository Health Signal Badge */}
+            <HealthBadge repository={issue.repository} theme={theme} />
 
             {/* Responsiveness Signal Label */}
             <ResponsivenessBadge repository={issue.repository} theme={theme} />
