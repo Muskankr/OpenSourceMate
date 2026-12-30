@@ -589,6 +589,10 @@ export interface ApiPaths {
         max_per_repo?: number;
         limit?: number;
         cursor?: number;
+        preferred_languages?: string[] | null;
+        excluded_orgs?: string[] | null;
+        max_age_days?: number | null;
+        expected_time?: string | null;
       };
       response: Record<string, unknown>;
     };
