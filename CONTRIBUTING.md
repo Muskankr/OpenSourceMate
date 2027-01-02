@@ -61,6 +61,7 @@ Before contributing, ensure you have the following installed on your system:
 
 ---
 
+
 ## Project Architecture
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for Mermaid diagrams and module-by-module explanations of:
@@ -96,6 +97,7 @@ OpenSourceMate/
 
 ---
 
+
 ## Getting Started & Local Setup
 
 ### Cloud Setup (GitHub Codespaces)
@@ -127,6 +129,7 @@ Prefer not to set up Python and Node.js locally? You can start contributing imme
 
 ---
 
+
 ### One-Command Setup with Docker & Docker Compose
 
 If you have Docker installed, you can start the complete environment (frontend + backend with non-root containers and automated healthchecks) in one command:
@@ -144,6 +147,7 @@ curl http://localhost:8000/ready
 ```
 
 ---
+
 
 ### 2. Backend Setup (FastAPI)
 
@@ -607,6 +611,7 @@ For full details, refer to the [Linting and Formatting Guide](docs/linting-and-f
 
 ---
 
+
 ## Documentation & Translations
 
 OpenSourceMate maintains multilingual documentation:
@@ -616,6 +621,7 @@ OpenSourceMate maintains multilingual documentation:
 - Keep commands, code snippets, file paths, URLs, and environment variable names in English across both files.
 
 ---
+
 
 ## Community & Getting Help
 
